@@ -17,5 +17,5 @@ jobs:
       - uses: PramudithaN/git-tulkun@29bdc349c702546461866f014247e0db952ec4a7 # main, 1.3.0 (v1 still has the old art)
         with:
           view: side     # side | dive | top | breach
-          window: annual # annual (Jan 1 reset) | rolling (trailing 365 days)
+          window: rolling # annual (Jan 1 reset) | rolling (trailing 365 days)
           # canon: "true" # Optional: use canon Pandoran ocean colors
