@@ -179,10 +179,12 @@ def java():
                 "..bbbbbbbbbbbb.."], {"o": "#f89820", "b": "#6a9fc0"})
 
 
-def sql():  # SQL has no logo, so the usual database cylinder
-    disk = ["##############", "d############d", "#dd########dd#", "###dddddddd###"]
-    return art(["...llllllll...", ".llllllllllll.", "llllllllllllll", "#llllllllllll#", "###llllllll###"] + disk + disk
-               + ["##############", ".############.", "...########..."], {"l": "#ffc261", "#": "#e38c00", "d": "#8a5200"})
+def sql():  # SQL has no logo, so the usual database cylinder, labelled
+    band, seam = ["##############"], ["d############d", "#dd########dd#", "###dddddddd###"]
+    px = art(["...llllllll...", ".llllllllllll.", "llllllllllllll", "#llllllllllll#", "###llllllll###"] + band * 7 + seam
+             + ["##############", ".############.", "...########..."], {"l": "#ffc261", "#": "#e38c00", "d": "#8a5200"})
+    stamp(px, [".##..#..#..", "#...#.#.#..", ".#..#.#.#..", "..#.##..#..", "##...##.###"], 1, 6, INK)
+    return px
 
 
 # Rust logo by the Rust Foundation, CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/), traced to 54x54 and recoloured.
@@ -245,14 +247,12 @@ def logo(px, x, y, k, zone):
     return edge + "".join(f'<path d="{d}" fill="{color}"/>' for color, d in paths.items())
 
 
-def skill(name, px, x, y, delay, zone, glow="", size=0):
-    k = 3 if zone == "abyss" else 2
-    size = size or k
-    w, h = ((max(p[i] for p in px) + 1) * size for i in (0, 1))
-    body = logo(px, x, y, size, zone)
+def skill(px, cx, cy, delay, zone, glow="", k=3):
+    w, h = ((max(p[i] for p in px) + 1) * k for i in (0, 1))
+    body = logo(px, cx - w // 2, cy - h // 2, k, zone)
     if glow:
-        body = f'<circle class="pulse" cx="{x + w // 2}" cy="{y + h // 2}" r="{w * 3 // 4}" fill="url(#{glow})"/>' + body
-    return anim("drift", anim("bob", body + text(name, x + w + 7, y + (h - 7 * k) // 2, k), delay), delay * 3)
+        body = f'<circle class="pulse" cx="{cx}" cy="{cy}" r="{w * 3 // 4}" fill="url(#{glow})"/>' + body
+    return anim("drift", anim("bob", body, delay), delay * 3)
 
 
 def svg(name, h, title, body):
@@ -290,17 +290,16 @@ def dive():
     b += depth("-20M  WEB", 112)
     b += fish(272, 124, ORANGE, 3, 19) + fish(12, 158, PALE, 14) + fish(34, 170, PALE, 15.6)
     b += fish(230, 196, "#7fa3b5", 8, 30, True) + fish(252, 188, "#7fa3b5", 10.2, 30, True) + fish(150, 102, "#9cc0cf", 5, 34, True, 1) + fish(162, 106, "#9cc0cf", 6.4, 34, True, 1)
-    b += skill("PHP", php(), 24, 130, 0, "sun") + skill("JAVASCRIPT", tile("JS", "#f1e05a", INK), 138, 127, 1, "sun")
-    b += skill("TYPESCRIPT", tile("TS", "#3178c6", WHITE), 72, 169, 2, "sun")
+    b += skill(php(), 66, 162, 0, "sun") + skill(tile("JS", "#f1e05a", INK), 162, 158, 1, "sun") + skill(tile("TS", "#3178c6", WHITE), 254, 164, 2, "sun")
 
     b += depth("-200M  APPS & DATA", 212)
-    b += skill("PYTHON", python_logo(), 26, 230, 1.5, "twilight") + skill("JAVA", java(), 196, 230, .5, "twilight") + skill("SQL", sql(), 114, 272, 2.5, "twilight")
-    b += "".join(anim("drift", anim("bob", frames(JELLY, JELLY2, {"#": c}, x, y), d), d * 2) for c, x, y, d in (("#827a9a", 268, 268, 1), ("#827a9a", 40, 272, 2), ("#61546e", 222, 284, 3)))
+    b += skill(python_logo(), 68, 260, 1.5, "twilight") + skill(sql(), 160, 268, 2.5, "twilight") + skill(java(), 252, 258, .5, "twilight")
+    b += "".join(anim("drift", anim("bob", frames(JELLY, JELLY2, {"#": c}, x, y), d), d * 2) for c, x, y, d in (("#827a9a", 292, 276, 1), ("#827a9a", 14, 270, 2), ("#61546e", 202, 288, 3)))
     for i, x in enumerate((24, 100, 178, 246, 298, 62, 140, 210, 284, 120)):
         b += bubble(x, (300, 200, 410)[i % 3] + i % 2 * 8, i * 1.7)
 
     b += depth("-1000M  SYSTEMS", 314)
-    b += skill("RUST", rust(), 24, 334, 0, "abyss", "glow", 1) + skill("C", c_logo(), 184, 350, 1.5, "abyss", "blue")
+    b += skill(rust(), 104, 368, 0, "abyss", "glow", 1) + skill(c_logo(), 208, 372, 1.5, "abyss", "blue")
     b += anim("drift", anim("bob", sprite(ANGLER, {"#": "#504947", "e": WHITE, "w": PALE, "o": ORANGE}, 268, 334, 3) + '<circle class="pulse" cx="304" cy="338" r="16" fill="url(#glow)"/>', 2), 2)
     rnd = random.Random(4)
     for i in range(26):
